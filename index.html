@@ -4013,6 +4013,7 @@ function renderDocs(){
     <button class="dctab" data-t="enc" type="button">🏥 Encaminhar</button>
     <button class="dctab" data-t="ip" type="button">🔁 Passagem</button>
     <button class="dctab" data-t="tp" type="button">📝 Templates</button>
+    <button class="dctab" data-t="ev" type="button">🩺 Evolução<span id="evBadge"></span></button>
   </div>
   <div id="dcPane"></div>
   <details class="dcbox" id="dcPerfil"${pf.nome?'':' open'}><summary>👤 Meus dados (cabeçalho e assinatura) — ficam só neste aparelho</summary>
@@ -4065,6 +4066,8 @@ function dcShowTab(){
     ipShow(pane);
   } else if(DOCS.tab==='tp'){
     mtShow(pane);
+  } else if(DOCS.tab==='ev'){
+    evoShow(pane);
   } else {
     pane.innerHTML = `<div class="sep-note crit"><b>Atenção:</b> pela Resolução CFM 2.382/2024, o atestado médico válido deve ser emitido pela plataforma <b>Atesta CFM</b> (ou sistema integrado a ela). Use os modelos abaixo como <b>texto-base</b> para colar lá; o PDF gerado aqui é um rascunho/modelo e não comprova autenticidade.</div>
       <div class="calcgrid">
@@ -5084,7 +5087,7 @@ function calcCidBusca(area){
 }
 
 /* ============ Compactador de exames laboratoriais (100% no navegador; nada vai para servidor) ============ */
-const LAB_ORDER = ['HB','HT','LEUCO','PLQ','NA','K','UR','CR','CA','MG','BT','BD','BI','FAL','GGT','TGO','TGP','AMI','LIP','GLI','LAC','INR','PCR','CPK','CKMB','TROPO','PH','PCO2','PO2','HCO3','BE','SAT'];
+const LAB_ORDER = ['HB','HT','LEUCO','PLQ','NA','K','UR','CR','CA','MG','BT','BD','BI','FAL','GGT','TGO','TGP','AMI','LIP','GLI','LAC','INR','TTPA','PCR','CPK','CKMB','TROPO','PH','PCO2','PO2','HCO3','BE','SAT'];
 const NUM = '([<>]?\\s*\\d[\\d.,]*)';
 /* [chave, regex do cabeçalho do bloco, regex do valor dentro do bloco] */
 const LAB_SIMPLE = [
@@ -5106,7 +5109,8 @@ const LAB_SIMPLE = [
  ['CPK', /^(CPK|CK\s*TOTAL|CREATINOFOSFOQUINASE|CREATINAQUINASE)(?!.*MB)/, /Resultado:\s*/],
  ['CKMB', /^(CK[\s-]*MB|CPK[\s-]*MB|FRA[ÇC][ÃA]O\s+MB)/, /Resultado:\s*/],
  ['TROPO', /^TROPONINA/, /Resultado:\s*/],
- ['INR', /^(INR|TEMPO\s+DE\s+PROTROMBINA|TAP)/, /(?:INR|RNI)\s*:?\s*/]
+ ['INR', /^(INR|TEMPO\s+DE\s+PROTROMBINA|TAP)/, /(?:INR|RNI)[.\s]*:?\s*/],
+ ['TTPA', /^(TEMPO\s+DE\s+TROMBOPLASTINA|TTPA|TTP\b)/, /Resultado:\s*/]
 ];
 function labNum(s){ return String(s).replace(/\s+/g,''); }
 function labIsZero(v){ const n = parseFloat(String(v).replace(/[<>]/g,'').replace(/\./g,'').replace(',','.')); return !isFinite(n) || n===0; }
@@ -5129,7 +5133,7 @@ function labParse(text){
       put(d,'HB', g(new RegExp('HEMOGLOBINA:\\s*'+NUM,'i')));
       put(d,'HT', g(new RegExp('HEMAT[ÓO]CRITO:\\s*'+NUM,'i')));
       const leu = g(new RegExp('LEUC[ÓO]CITOS:\\s*'+NUM,'i')); const bas = g(new RegExp('BASTONETES:\\s*'+NUM,'i'));
-      if(leu && !labIsZero(leu)){ (out[d].items.LEUCO = leu); if(bas && !labIsZero(bas)) out[d].bast = bas; }
+      if(leu && !labIsZero(leu)){ (out[d].items.LEUCO = leu); if(bas && !labIsZero(bas)) out[d].bast = bas.replace(/,0+$/,''); }
       const pq = g(new RegExp('PLAQUETAS:\\s*'+NUM,'i')); if(pq){ const k=labPlq(pq); if(k && k!=='0K') out[d].items.PLQ = k; }
       return;
     }
@@ -5143,11 +5147,11 @@ function labParse(text){
     if(/GASOMETRIA|GASES/.test(nm)){
       const g = re=>{ const m=b.text.match(re); return m?labNum(m[1]):null; };
       put(d,'PH', g(new RegExp('\\bpH\\s*:?\\s*'+NUM,'i')));
-      put(d,'PCO2', g(new RegExp('p?CO2\\s*:?\\s*'+NUM,'i')));
-      put(d,'PO2', g(new RegExp('p?O2\\s*:?\\s*'+NUM,'i')));
-      put(d,'HCO3', g(new RegExp('HCO3[-⁻]?\\s*:?\\s*'+NUM,'i')));
-      put(d,'BE', g(new RegExp('\\bB\\.?E\\.?[^\\d<>-]{0,12}\\s*(-?\\s*\\d[\\d.,]*)','i')));
-      put(d,'SAT', g(new RegExp('SAT[A-Z. ]{0,14}:?\\s*'+NUM,'i')));
+      put(d,'PCO2', g(new RegExp('(?<![A-Za-z])p\\s*CO\\s*2\\s*:\\s*'+NUM,'i')));
+      put(d,'PO2', g(new RegExp('(?<![A-Za-z])p\\s*O\\s*2\\s*:\\s*'+NUM,'i')));
+      put(d,'HCO3', g(new RegExp('HCO\\s*3[-⁻]?\\s*:\\s*'+NUM,'i')));
+      put(d,'BE', g(new RegExp('(?<![A-Za-z])BE(?:[-\\s]*[bB])?\\s*:\\s*([-+]?\\s*\\d[\\d.,]*)','i')));
+      put(d,'SAT', g(new RegExp('(?:O\\s*2\\s*)?SAT[A-Z. ]{0,14}:\\s*'+NUM,'i')));
       return;
     }
     if(/^TIPO I|^URINA|^EAS/.test(nm)){ out[d].urina = b.text; return; }
@@ -5155,6 +5159,7 @@ function labParse(text){
       if(hre.test(nm)){
         const m = b.text.match(new RegExp(vre.source+NUM,'i'));
         if(m){ put(d,key,labNum(m[1]));
+          if(key==='LAC'){ const lu=b.text.match(/Resultado:\s*[\d.,]+\s*(mg\/dL|mmol\/L)/i); if(lu && /mg\/dL/i.test(lu[1])) warn.push('LACTATO: o laudo traz o resultado em mg/dL (mmol/L = mg/dL ÷ 9). Os cortes da sepse (ex.: 2 mmol/L) estão em mmol/L.'); }
           if(key==='PCR'){ const u=b.text.match(/Resultado:\s*[\d.,]+\s*(mg\/[dl]L?)/i), r=b.text.match(/(?:at[ée]|<)\s*[\d.,]+\s*(mg\/[dl]L?)/i);
             if(u&&r&&u[1].toLowerCase()!==r[1].toLowerCase()) warn.push('PCR: o laudo traz o resultado em '+u[1]+' e a referência em '+r[1]+'. Confira a unidade antes de interpretar.'); } }
         break;
@@ -5165,10 +5170,15 @@ function labParse(text){
 }
 function labUrina(t){
   const g = re=>{ const m=t.match(re); return m?m[1].trim():null; };
-  const parts=[]; const dens=g(/Densidade:\s*([\d.]+)/i), ph=g(/pH:\s*([\d.,]+)/i);
+  const parts=[]; const dens=g(/Densidade:\s*([\d.]+)/i), ph=g(/\bpH:\s*([\d.,]+)/i);
+  const asp=g(/Aspecto:\s*([A-ZÀ-Úa-zà-ú]+)/i); if(asp && !/L[ÍI]MPIDO/i.test(asp)) parts.push('ASPECTO '+asp.toUpperCase());
   if(dens) parts.push('DENS '+dens); if(ph) parts.push('PH '+ph);
-  [['PTN',/Prote[íi]nas:\s*([^\n]*?)(?:\s+mg|\s+\d|\n|$)/i],['GLI',/Glicose:\s*([^\n]*?)(?:\s+mg|\s+\d|\n|$)/i],['CET',/Corpos Cet[ôo]nicos:\s*(\S+(?: \S+)?)/i],['NIT',/Nitrito:\s*(\S+(?: \S+)?)/i],['HB',/Hemoglobina:\s*(\S+(?: \S+)?)/i]].forEach(([k,re])=>{ const v=g(re); if(v && !/N[ÃA]O REAGENTE|AUSENTE/i.test(v)) parts.push(k+' '+v.replace(/\s+/g,' ')); });
+  const POS='(N[ÃA]O REAGENTE|TRA[ÇC]OS|\\d+\\s*\\(\\+{1,4}\\)|\\+{1,4}|REAGENTE|\\d+)';
+  [['PTN','Prote[íi]nas'],['GLI','Glicose'],['CET','Corpos Cet[ôo]nicos'],['NIT','Nitrito'],['BIL','Bilirrubina'],['HEMOGLOBINA','Hemoglobina']].forEach(([k,lbl])=>{
+    const v=g(new RegExp(lbl+':\\s*'+POS,'i')); if(v && !/N[ÃA]O REAGENTE/i.test(v)) parts.push(k+' '+v.replace(/\s+/g,' ')); });
   const le=g(/Leuc[óo]citos:\s*([\d.]+)/i), he=g(/Hem[áa]cias:\s*([\d.]+)/i); if(le) parts.push('LEUC '+le+'/ML'); if(he) parts.push('HEM '+he+'/ML');
+  [['BACT','Bact[ée]rias'],['CIL','Cilindros'],['CRIST','Cristais'],['LEVED','Leveduras']].forEach(([k,lbl])=>{ const v=g(new RegExp(lbl+':\\s*([A-ZÀ-Úa-zà-ú]+(?: [A-ZÀ-Úa-zà-ú]+)?)','i'));
+    if(v){ const m=v.match(/^(AUSENTES?|RARAS?|POUCAS?|MODERADAS?|ABUNDANTES?|PRESENTES?)/i); if(m && !/^AUSENTE/i.test(m[1])) parts.push(k+' '+m[1].toUpperCase()); } });
   return parts.length ? 'EAS: '+parts.join(' ') : '';
 }
 function labFormat(parsed, opts){
@@ -5209,7 +5219,7 @@ function calcLab(area){
     <button class="calcbtn" id="labGo">Compactar</button><div id="labMsg"></div>
     <div class="calcfield"><label for="labOut">Resultado</label><textarea id="labOut" rows="6" readonly></textarea></div>
     <div class="rxtools"><button class="cp-btn" type="button" id="labCp">Copiar resultado</button></div>
-    <details class="sep-sources"><summary>Como funciona e limitações</summary>Reconhece os blocos do laudo pelo cabeçalho do exame e pela "Data Coleta"; valores são copiados exatamente como o laboratório os reporta (sem conversão de unidade). Exames ausentes ou zerados não entram. Bastonetes: só o percentual, entre parênteses após LEUCO, e apenas quando maior que zero. Plaquetas em milhares (369.000 → 369K). Testado com laudos do ELABS (Capivari); <b>outros laboratórios ou exames não vistos (gasometria, bilirrubinas, enzimas) podem precisar de ajuste</b>: envie um exemplo sem identificação. Sempre confira o resultado com o laudo antes de colar no prontuário. Leitura de PDF: biblioteca pdf.js (Mozilla, licença Apache-2.0).</details></div>`;
+    <details class="sep-sources"><summary>Como funciona e limitações</summary>Reconhece os blocos do laudo pelo cabeçalho do exame e pela "Data Coleta"; valores são copiados exatamente como o laboratório os reporta (sem conversão de unidade). Exames ausentes ou zerados não entram. Bastonetes: só o percentual, entre parênteses após LEUCO, e apenas quando maior que zero. Plaquetas em milhares (369.000 → 369K). Testado com 3 laudos do ELABS (Capivari): hemograma, Na, K, ureia, creatinina, Ca, Mg, PCR, bilirrubinas, lactato, INR, TTPA, gasometria arterial e urina tipo I. <b>Ainda não validados com laudo real:</b> TGO/TGP, FAL, GGT, amilase, lipase, CPK, CK-MB, troponina e outros laboratórios. Lactato e PCR são copiados na unidade do laudo (o app avisa quando difere do usual); percentual de bastonetes sai sem casa decimal zero (2,0 → 2%). Sempre confira o resultado com o laudo antes de colar no prontuário. Leitura de PDF: biblioteca pdf.js (Mozilla, licença Apache-2.0).</details></div>`;
   const msg = document.getElementById('labMsg'), out = document.getElementById('labOut');
   const finish = (texts)=>{
     const days={}; const warn=[];
@@ -5511,6 +5521,89 @@ renderAll = function(){ _renderAllOrig(); renderPedClin(); };
   document.getElementById('fontUp').onclick = ()=>{ if(i<Z.length-1){ i++; apply(); } };
   apply();
 })();
+
+/* ============ EVOLUÇÃO / ADMISSÃO + envio de resultados (calculadoras, exames, CID) ============
+   Dados de paciente ficam só na sessão desta aba (sessionStorage): somem ao fechar. */
+const EVO_KEY='plantaoref_evo_state', EVO_IN='plantaoref_evo_inbox';
+const EVO_DEF = { tipo:'EVOLUÇÃO/ ADMISSÃO - EMERGÊNCIA', data:'', nome:'', idade:'', adm:'', admh:'', origem:'', hip:'-', hpma:'', ap:'', muc:'', alergia:'', acesso:'-', outros:'', dva:'NDN.', sed:'NDN.', atb:'NDN.', cult:'NDN.', prot:'NDN.', ctrl:'-',
+  geral:'BEG, HIDRATADO, ACIANÓTICO, ANICTÉRICO, EUPNEICO EM AR AMBIENTE.', neuro:'PIFR, LOTE, ECG 15.', resp:'MV+ BILATERALMENTE, SEM RUÍDOS ADVENTÍCIOS.', cv:'BRNF EM 2T SEM SOPROS.', abd:'FLÁCIDO, INDOLOR À PALPAÇÃO, RHA+, DB NEGATIVO.', membros:'SEM EDEMA, PULSOS PERIFÉRICOS PRESENTES E SIMÉTRICOS, PANTURRILHAS LIVRES.', pele:'SEM LESÕES.',
+  img:'SEM INDICAÇÃO NO MOMENTO.', lab:'NÃO SOLICITADOS.', evo:'', plano:'- ' };
+function evoSS(k,d){ try{ const v=sessionStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function evoSave(k,v){ try{ sessionStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function evoState(){ return Object.assign({}, EVO_DEF, evoSS(EVO_KEY,{})); }
+function evoInbox(){ return evoSS(EVO_IN,[]); }
+function evoBadge(){ const n=evoInbox().length; const b=document.getElementById('evBadge'); if(b) b.textContent = n?' ('+n+')':''; }
+function evoPush(kind,title,text){ const a=evoInbox(); a.push({kind,title,text}); evoSave(EVO_IN,a); evoBadge(); showToast('Enviado para Evolução ('+a.length+')'); }
+function evoDate(){ const d=new Date(); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); }
+function evoText(s){
+  const nome = (s.nome || (document.getElementById('ptNome')||{}).value || '').trim();
+  const L = [];
+  L.push(s.tipo+' - '+(s.data||evoDate()));
+  L.push('PACIENTE: '+nome); L.push('IDADE: '+s.idade);
+  L.push('DATA DE ADMISSÃO HOSPITALAR: '+(s.adm||'XX/XX/20XX')+(s.admh?' - '+s.admh+'H':''));
+  L.push('ORIGEM DO PACIENTE: '+s.origem); L.push('');
+  L.push('HIPÓTESES DIAGNÓSTICAS:'); L.push(s.hip); L.push('');
+  L.push('HPMA: '+s.hpma); L.push('AP: '+s.ap); L.push('MUC: '+s.muc); L.push('ALERGIA: '+s.alergia);
+  L.push('TIPOS DE ACESSO VENOSO: '+s.acesso); L.push('OUTROS DISPOSITIVOS: '+s.outros);
+  L.push('DROGA VASOATIVA: '+s.dva); L.push('SEDAÇÃO: '+s.sed); L.push('ANTIBIÓTICOS/DATA DE INÍCIO: '+s.atb); L.push('CULTURAS: '+s.cult); L.push('PROTOCOLO ABERTO: '+s.prot);
+  L.push('CONTROLES ADMISSÃO: '+s.ctrl); L.push('');
+  L.push('EXAME FÍSICO:'); L.push('GERAL: '+s.geral); L.push('NEUROLÓGICO: '+s.neuro); L.push('RESPIRATÓRIO: '+s.resp); L.push('CARDIOVASCULAR: '+s.cv); L.push('ABDOME: '+s.abd); L.push('MEMBROS: '+s.membros); L.push('LESÕES DE PELE: '+s.pele); L.push('');
+  L.push('EXAMES DE IMAGEM: '+s.img); L.push('EXAMES LABORATORIAIS: '+s.lab); L.push('');
+  L.push('EVOLUÇÃO: '+s.evo); L.push(''); L.push('PLANO TERAPÊUTICO/CONDUTA:'); L.push(s.plano);
+  return L.join('\n').toUpperCase().replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+const EVO_FIELDS = [
+ ['Cabeçalho', [['tipo','Título',0],['data','Data (dd/mm/aaaa)',0],['nome','Paciente (vazio = usa o bloco Paciente)',0],['idade','Idade',0],['adm','Data de admissão',0],['admh','Hora (só o número)',0],['origem','Origem do paciente (ex.: CAPIVARI-SP)',0]]],
+ ['História', [['hip','Hipóteses diagnósticas (uma por linha, com "- ")',1],['hpma','HPMA',1],['ap','AP',1],['muc','MUC',1],['alergia','Alergia',0]]],
+ ['Dispositivos e controles', [['acesso','Acesso venoso',0],['outros','Outros dispositivos',0],['dva','Droga vasoativa',0],['sed','Sedação',0],['atb','Antibióticos / data de início',0],['cult','Culturas',0],['prot','Protocolo aberto',0],['ctrl','Controles admissão',1]]],
+ ['Exame físico', [['geral','Geral',1],['neuro','Neurológico',1],['resp','Respiratório',1],['cv','Cardiovascular',1],['abd','Abdome',1],['membros','Membros',1],['pele','Lesões de pele',0]]],
+ ['Exames, evolução e conduta', [['img','Exames de imagem',1],['lab','Exames laboratoriais',1],['evo','Evolução',1],['plano','Plano terapêutico / conduta',1]]]
+];
+function evoShow(pane){
+  pane.innerHTML = `<div class="sep-note warn"><b>Privacidade:</b> os dados desta aba ficam só na sessão do navegador e <b>somem ao fechar</b>. Nada é enviado a servidor.</div>
+    <div id="evInbox"></div>
+    ${EVO_FIELDS.map((g,gi)=>`<details class="dcbox"${gi<2?' open':''}><summary>${g[0]}</summary>${g[1].map(f=>`<div class="calcfield"><label for="ev_${f[0]}">${f[1]}</label>${f[2]?`<textarea id="ev_${f[0]}" rows="${f[0]==='evo'||f[0]==='hpma'||f[0]==='plano'?5:2}"></textarea>`:`<input type="text" id="ev_${f[0]}" autocomplete="off">`}</div>`).join('')}</details>`).join('')}
+    <div class="rxtools"><button class="sep-ghost" type="button" id="evNew">Novo paciente (restaurar padrões)</button></div>
+    <div class="copybox"><div class="cp-title">Evolução pronta (para colar no sistema) <span id="evCount"></span></div><pre class="cp-text" id="evOut" style="white-space:pre-wrap"></pre><button class="cp-btn" type="button" id="evCopy">Copiar</button></div>`;
+  const st = evoState(); const fresh = !evoSS(EVO_KEY,null);
+  if(fresh){ st.data = evoDate(); st.adm = st.data; const h=new Date(); st.admh = String(h.getHours()).padStart(2,'0'); }
+  EVO_FIELDS.forEach(g=>g[1].forEach(f=>{ const el=document.getElementById('ev_'+f[0]); el.value = st[f[0]]; el.addEventListener('input', ()=>{ const s=evoState(); s[f[0]]=el.value; evoSave(EVO_KEY,s); upd(); }); }));
+  evoSave(EVO_KEY, st);
+  const upd = ()=>{ const t=evoText(evoState()); document.getElementById('evOut').textContent=t; document.getElementById('evCount').textContent='('+t.length+' caracteres)'; };
+  const inbox = ()=>{
+    const a = evoInbox(), box = document.getElementById('evInbox');
+    if(!a.length){ box.innerHTML=''; return; }
+    box.innerHTML = `<div class="dcbox"><b>Enviados para a evolução (${a.length})</b>${a.map((x,i)=>`<div class="exitem"><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><div class="mmdose">${esc(x.text)}</div></div><div class="mmbtns"><button class="rxadd" data-a="in" data-i="${i}" type="button">＋ ${x.kind==='lab'?'Exames lab':x.kind==='cid'?'Hipóteses':'Evolução'}</button><button class="rxadd" data-a="del" data-i="${i}" type="button">Descartar</button></div></div>`).join('')}<div class="rxtools"><button class="cp-btn" type="button" id="evAll">Inserir todos</button></div></div>`;
+    const apply = (x)=>{ const s=evoState(); const add=(k,t,rep)=>{ const cur=(s[k]||'').trim(); s[k] = (rep && (cur===''||/^(NÃO SOLICITADOS\.?|-)$/i.test(cur))) ? t : (cur?cur+'\n':'')+t; };
+      if(x.kind==='lab') add('lab', x.text, true); else if(x.kind==='cid') add('hip', '- '+x.text, true); else add('evo', x.text, false); evoSave(EVO_KEY,s); };
+    const refresh = ()=>{ EVO_FIELDS.forEach(g=>g[1].forEach(f=>{ document.getElementById('ev_'+f[0]).value = evoState()[f[0]]; })); upd(); inbox(); evoBadge(); };
+    box.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{ const arr=evoInbox(), i=parseInt(b.dataset.i,10); if(b.dataset.a==='in') apply(arr[i]); arr.splice(i,1); evoSave(EVO_IN,arr); refresh(); });
+    const all = document.getElementById('evAll'); if(all) all.onclick=()=>{ evoInbox().forEach(apply); evoSave(EVO_IN,[]); refresh(); };
+  };
+  document.getElementById('evNew').onclick = ()=>{ if(confirm('Limpar a evolução atual e restaurar os padrões?')){ try{ sessionStorage.removeItem(EVO_KEY); sessionStorage.removeItem(EVO_IN); }catch(e){} evoShow(pane); evoBadge(); } };
+  document.getElementById('evCopy').onclick = e=>dcCopy(evoText(evoState()), e.target);
+  upd(); inbox();
+}
+/* ---- botões "➕ Evolução" nas calculadoras, exames compactados e CID ---- */
+function evoShort(t){ t=t.replace(/\s+/g,' ').trim(); if(t.length<=260) return t; const cut=t.slice(0,260); const i=cut.lastIndexOf('. '); return (i>120?cut.slice(0,i+1):cut)+''; }
+function evoDecorate(){
+  evoBadge();
+  document.querySelectorAll('#calcArea .calcresult').forEach(r=>{
+    if(r.nextElementSibling && r.nextElementSibling.classList.contains('evo-send')) return;
+    const w=document.createElement('div'); w.className='evo-send rxtools'; w.innerHTML='<button class="rxadd" type="button">➕ Enviar para Evolução</button>';
+    w.firstChild.onclick = ()=>{ const card=r.closest('.calccard'); const title=((card&&card.querySelector('h2'))||{textContent:'Resultado'}).textContent.trim();
+      const sc=(r.querySelector('.score')||{textContent:''}).textContent.trim(), ip=(r.querySelector('.interp')||{textContent:''}).textContent; evoPush('calc', title, (title+': '+sc+' — '+evoShort(ip)).toUpperCase()); };
+    r.insertAdjacentElement('afterend', w);
+  });
+  const lab=document.getElementById('labCp');
+  if(lab && !document.getElementById('labEvo')){ const b=document.createElement('button'); b.className='cp-btn'; b.id='labEvo'; b.type='button'; b.textContent='➕ Enviar para Evolução'; b.style.marginLeft='6px';
+    b.onclick=()=>{ const v=(document.getElementById('labOut')||{}).value||''; if(!v){ showToast('Compacte os exames primeiro', true); return; } evoPush('lab','Exames laboratoriais', v.replace(/\n/g,'\n')); }; lab.insertAdjacentElement('afterend', b); }
+  document.querySelectorAll('#cidRes .cidrow').forEach(row=>{
+    if(row.querySelector('.cidevo')) return; const btn=row.querySelector('button'); if(!btn) return; const b=document.createElement('button'); b.className='cp-btn cidevo'; b.type='button'; b.textContent='➕ Hipóteses'; b.style.marginLeft='4px';
+    b.onclick=()=>{ const t=row.querySelector('div').textContent.trim().replace(/\s+/g,' '); const m=t.match(/^(\S+)\s+(.*)$/); evoPush('cid','CID '+(m?m[1]:t), m?m[1]+' — '+m[2]:t); }; btn.insertAdjacentElement('afterend', b); });
+}
+(function(){ let tm=null; new MutationObserver(()=>{ clearTimeout(tm); tm=setTimeout(evoDecorate,60); }).observe(document.body,{childList:true,subtree:true}); })();
+(function(){ const s=document.createElement('style'); s.textContent='.evo-send{margin:6px 0}.mmdose{font-size:13px;opacity:.85;white-space:pre-wrap}.mmbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}'; document.head.appendChild(s); })();
 
 </script>
 </body>
