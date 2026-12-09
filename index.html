@@ -1857,6 +1857,7 @@ const CALCULATORS = [
   {id:'meld', label:'MELD / MELD-Na / MELD 3.0'},
   {id:'ranson', label:'Ranson (pancreatite)'},
   {id:'stone', label:'STONE (cólica renal)'},
+  {id:'stone2', label:'STONE revisado (sem raça)'},
   {id:'cacorr', label:'Cálcio corrigido'},
   {id:'ciwa', label:'CIWA-Ar (abstinência)'},
   {id:'downes', label:'Downes (desconforto respiratório)'},
@@ -1866,7 +1867,7 @@ const CALCULATORS = [
   {id:'rcp', label:'Metrônomo de RCP'},
   {id:'diluicoes', label:'Guia de diluições'}
 ];
-const CALC_GROUPS = {"glasgow": "Neurologia", "cha2ds2vasc": "Cardiologia", "framingham": "Cardiologia", "curb65": "Infectologia e sepse", "wellsdvt": "Pulmão e tromboembolismo", "wellspe": "Pulmão e tromboembolismo", "nihss": "Neurologia", "heart": "Cardiologia", "renal": "Rim, metabólico e endócrino", "infusao": "Doses e conversões", "insulina": "Rim, metabólico e endócrino", "gaso": "Rim, metabólico e endócrino", "grace": "Cardiologia", "pps": "Paliativos", "perc": "Pulmão e tromboembolismo", "spesi": "Pulmão e tromboembolismo", "qsofa": "Infectologia e sepse", "gbs": "Abdome, fígado e gastro", "alvarado": "Abdome, fígado e gastro", "cchr": "Trauma", "abcd2": "Neurologia", "hasbled": "Cardiologia", "anest": "Doses e conversões", "conv": "Doses e conversões", "years": "Pulmão e tromboembolismo", "geneva": "Pulmão e tromboembolismo", "hestia": "Pulmão e tromboembolismo", "padua": "Pulmão e tromboembolismo", "edacs": "Cardiologia", "sfsr": "Cardiologia", "oesil": "Cardiologia", "qtc": "Cardiologia", "psi": "Infectologia e sepse", "mascc": "Infectologia e sepse", "nexus": "Trauma", "pecarn": "Pediatria", "mrs": "Neurologia", "childpugh": "Abdome, fígado e gastro", "meld": "Abdome, fígado e gastro", "ranson": "Abdome, fígado e gastro", "stone": "Rim, metabólico e endócrino", "cacorr": "Rim, metabólico e endócrino", "ciwa": "Psiquiatria e toxicologia", "downes": "Pediatria", "eletro": "Rim, metabólico e endócrino", "peddose": "Pediatria", "pedemerg": "Pediatria", "rcp": "Cardiologia", "diluicoes": "Doses e conversões"};
+const CALC_GROUPS = {"glasgow": "Neurologia", "cha2ds2vasc": "Cardiologia", "framingham": "Cardiologia", "curb65": "Infectologia e sepse", "wellsdvt": "Pulmão e tromboembolismo", "wellspe": "Pulmão e tromboembolismo", "nihss": "Neurologia", "heart": "Cardiologia", "renal": "Rim, metabólico e endócrino", "infusao": "Doses e conversões", "insulina": "Rim, metabólico e endócrino", "gaso": "Rim, metabólico e endócrino", "grace": "Cardiologia", "pps": "Paliativos", "perc": "Pulmão e tromboembolismo", "spesi": "Pulmão e tromboembolismo", "qsofa": "Infectologia e sepse", "gbs": "Abdome, fígado e gastro", "alvarado": "Abdome, fígado e gastro", "cchr": "Trauma", "abcd2": "Neurologia", "hasbled": "Cardiologia", "anest": "Doses e conversões", "conv": "Doses e conversões", "years": "Pulmão e tromboembolismo", "geneva": "Pulmão e tromboembolismo", "hestia": "Pulmão e tromboembolismo", "padua": "Pulmão e tromboembolismo", "edacs": "Cardiologia", "sfsr": "Cardiologia", "oesil": "Cardiologia", "qtc": "Cardiologia", "psi": "Infectologia e sepse", "mascc": "Infectologia e sepse", "nexus": "Trauma", "pecarn": "Pediatria", "mrs": "Neurologia", "childpugh": "Abdome, fígado e gastro", "meld": "Abdome, fígado e gastro", "ranson": "Abdome, fígado e gastro", "stone": "Rim, metabólico e endócrino", "stone2": "Rim, metabólico e endócrino", "cacorr": "Rim, metabólico e endócrino", "ciwa": "Psiquiatria e toxicologia", "downes": "Pediatria", "eletro": "Rim, metabólico e endócrino", "peddose": "Pediatria", "pedemerg": "Pediatria", "rcp": "Cardiologia", "diluicoes": "Doses e conversões"};
 const CALC_GROUP_ORDER = ["Cardiologia", "Pulmão e tromboembolismo", "Neurologia", "Infectologia e sepse", "Trauma", "Abdome, fígado e gastro", "Rim, metabólico e endócrino", "Psiquiatria e toxicologia", "Pediatria", "Paliativos", "Doses e conversões"];
 
 function buildCalcIndex(){
@@ -1935,6 +1936,7 @@ function renderCalculator(id){
     meld: calcMeld,
     ranson: calcRanson,
     stone: calcStone,
+    stone2: calcStone2,
     cacorr: calcCaCorr,
     ciwa: calcCiwa,
     downes: calcDownes,
@@ -4245,7 +4247,7 @@ function calcSpesi(area){
     items:[{k:'a',label:'Idade &gt;80 anos'},{k:'b',label:'Câncer (ativo ou histórico de câncer)'},{k:'c',label:'Insuficiência cardíaca ou doença pulmonar crônica'},{k:'d',label:'FC ≥110 bpm'},{k:'e',label:'PA sistólica &lt;100 mmHg'},{k:'f',label:'SatO₂ &lt;90%'}],
     interp:(t)=> t===0 ? {html:'<b>Baixo risco</b> (mortalidade em 30 dias ≈1%). Antes de considerar tratamento ambulatorial, avaliar disfunção de VD/troponina e os critérios de Hestia, condição social e acesso ao anticoagulante.', cls:'risk-low'}
       : {html:'<b>Risco não baixo</b> (mortalidade em 30 dias ≈11%). Internação e avaliação de VD/troponina; se instável, tratar como TEP de alto risco.', cls:'risk-high'},
-    src:'Jiménez et al., <i>Arch Intern Med</i> 2010 (sPESI); recomendação de combinar com imagem de VD e troponina: diretriz ESC 2019 de TEP. Percentuais aproximados, de memória.'});
+    src:'Jiménez et al., <i>Arch Intern Med</i> 2010 (sPESI); recomendação de combinar com imagem de VD e troponina: diretriz ESC 2019 de TEP. Mortalidade em 30 dias conferida em tabela de revisão (<i>Clin Med</i> 2019): sPESI 0 ≈1,0%; ≥1 ≈10,9%.'});
 }
 /* ---- qSOFA ---- */
 function calcQsofa(area){
@@ -4289,7 +4291,7 @@ function calcAbcd2(area){
     interp:(t)=> t<=3 ? {html:'<b>Baixo risco (0–3)</b> — AVC em 2 dias ≈1%. Mesmo assim, TODO AIT merece investigação (imagem cerebral, vascular, ECG) em até 24–48 h.', cls:'risk-low'}
       : t<=5 ? {html:'<b>Risco moderado (4–5)</b> — AVC em 2 dias ≈4%. Internação/observação e investigação urgente.', cls:'risk-mod'}
       : {html:'<b>Alto risco (6–7)</b> — AVC em 2 dias ≈8%. Internação e investigação imediata.', cls:'risk-high'},
-    src:'Johnston et al., <i>Lancet</i> 2007. <b>Não use o escore isolado para decidir alta</b>: ele não captura estenose carotídea, fibrilação atrial nem achados de imagem. Percentuais aproximados, de memória.'});
+    src:'Johnston et al., <i>Lancet</i> 2007. <b>Não use o escore isolado para decidir alta</b>: ele não captura estenose carotídea, fibrilação atrial nem achados de imagem. Risco de AVC em 2 dias conferido (≈1,0%, 4,1% e 8,1%; 7 dias ≈1,2%, 5,9% e 12%).'});
 }
 /* ---- HAS-BLED ---- */
 function calcHasbled(area){
@@ -4556,7 +4558,7 @@ function calcYears(area){
     const n = ['yrA','yrB','yrC'].filter(i=>document.getElementById(i).checked).length;
     const lim = n===0 ? 1000 : 500; const neg = dd < lim;
     const html = calcResultHtml(neg?'TEP EXCLUÍDO':'TC INDICADA', null, `Itens YEARS: <b>${n}</b> → limiar <b>${lim} ng/mL</b>; D-dímero ${String(Math.round(dd*10)/10).replace('.',',')} ng/mL (FEU) ${neg?'abaixo':'igual ou acima'} do limiar. ${neg?'Sem angiotomografia, com seguimento clínico (retorno se piora).':'Realizar angiotomografia de tórax (ou cintilografia se TC contraindicada).'}`, neg?'risk-low':'risk-high')
-      + `<div class="rxtools"><button class="cp-btn" type="button" id="yrCp">Copiar resultado</button></div><details class="sep-sources"><summary>Fonte e limitações</summary>van der Hulle et al., <i>Lancet</i> 2017 (estudo YEARS). Limiar 1.000 ng/mL se nenhum item; 500 ng/mL se ≥1 item. Valores em <b>FEU</b>: se o laboratório usa DDU, confirmar a conversão. Não use em instabilidade hemodinâmica, gestação, anticoagulação prévia ou suspeita de alta probabilidade já definida pela equipe. Critérios conforme descrição de memória; conferir com o artigo.</details>`;
+      + `<div class="rxtools"><button class="cp-btn" type="button" id="yrCp">Copiar resultado</button></div><details class="sep-sources"><summary>Fonte e limitações</summary>van der Hulle et al., <i>Lancet</i> 2017 (estudo YEARS). Limiar 1.000 ng/mL se nenhum item; 500 ng/mL se ≥1 item. Valores em <b>FEU</b>: se o laboratório usa DDU, confirmar a conversão. Não use em instabilidade hemodinâmica, gestação, anticoagulação prévia ou suspeita de alta probabilidade já definida pela equipe. Critérios e limiares conferidos (<i>Lancet</i> 2017; validação externa em <i>J Thromb Haemost</i> 2020). Atenção: em estudo de validação, 6% dos pacientes sem itens e D-dímero entre o limiar por idade e 1.000 tinham TEP: cuidado com idosos.</details>`;
     res.innerHTML = html;
     document.getElementById('yrCp').onclick = e=>dcCopy('YEARS: '+(neg?'TEP excluído':'TC indicada')+' — itens '+n+', limiar '+lim+' ng/mL, D-dímero '+Math.round(dd)+' ng/mL', e.target);
   };
@@ -4570,7 +4572,7 @@ function calcGeneva(area){
     interp:(t)=> t<=3 ? {html:'<b>Baixa probabilidade (0–3).</b> Prevalência de TEP ≈8%. Seguir com D-dímero (se negativo, TEP excluído).', cls:'risk-low'}
       : t<=10 ? {html:'<b>Probabilidade intermediária (4–10).</b> Prevalência ≈29%. D-dímero; se positivo, angiotomografia.', cls:'risk-mod'}
       : {html:'<b>Alta probabilidade (≥11).</b> Prevalência ≈74%. Ir direto à angiotomografia; considerar iniciar anticoagulação enquanto aguarda se não houver contraindicação.', cls:'risk-high'},
-    src:'Le Gal et al., <i>Ann Intern Med</i> 2006 (Geneva revisado). Percentuais aproximados, de memória.'});
+    src:'Le Gal et al., <i>Ann Intern Med</i> 2006 (Geneva revisado). Pontos e faixas conferidos (MSD Manual; revisão BMC Pulm Med 2019). Prevalência de TEP: ≈8% (baixa), ≈29% (intermediária) conferidas; ≈74% (alta) do artigo original.'});
 }
 /* ---- Hestia ---- */
 function calcHestia(area){
@@ -4580,7 +4582,7 @@ function calcHestia(area){
     items:[{k:'a',label:'Instabilidade hemodinâmica?'},{k:'b',label:'Trombólise ou embolectomia necessárias?'},{k:'c',label:'Sangramento ativo ou alto risco de sangramento?'},{k:'d',label:'Oxigênio por &gt;24 h para manter SatO₂ &gt;90%?'},{k:'e',label:'TEP diagnosticado durante anticoagulação?'},{k:'f',label:'Dor intensa que exige analgesia EV por &gt;24 h?'},{k:'g',label:'Razão médica ou social para internação &gt;24 h?'},{k:'h',label:'Clearance de creatinina &lt;30 mL/min?'},{k:'i',label:'Insuficiência hepática grave?'},{k:'j',label:'Gestante?'},{k:'k',label:'História de trombocitopenia induzida por heparina?'}],
     interp:(t)=> t===0 ? {html:'<b>Nenhum critério presente:</b> candidato a tratamento ambulatorial, desde que o julgamento clínico e o acesso a anticoagulante e a seguimento permitam.', cls:'risk-low'}
       : {html:`<b>${t} critério(s) presente(s):</b> não elegível para tratamento ambulatorial; internar.`, cls:'risk-high'},
-    src:'Zondag et al., <i>J Thromb Haemost</i> 2011 (Hestia). Critérios conforme descrição de memória. Combinar com sPESI, avaliação de VD e troponina.'});
+    src:'Zondag et al., <i>J Thromb Haemost</i> 2011 (Hestia). Os 11 critérios foram conferidos (MDCalc e <i>J Thromb Haemost</i> 2024). No estudo HOME-PE (<i>Eur Heart J</i> 2021), Hestia e sPESI foram comparados na triagem para tratamento domiciliar, com ajuste pelo julgamento do médico. Combinar com sPESI, avaliação de VD e troponina.'});
 }
 /* ---- Pádua ---- */
 function calcPadua(area){
@@ -4626,8 +4628,8 @@ function calcOesil(area){
   checkCalc(area, {id:'oe', title:'OESIL (síncope)', max:4,
     desc:'Risco de mortalidade em 1 ano após síncope.',
     items:[{k:'a',label:'Idade &gt;65 anos'},{k:'b',label:'História de doença cardiovascular'},{k:'c',label:'Síncope sem pródromos'},{k:'d',label:'ECG anormal'}],
-    interp:(t)=> t===0 ? {html:'<b>0 pontos:</b> risco muito baixo de óbito em 1 ano.', cls:'risk-low'} : t===1 ? {html:'<b>1 ponto:</b> risco baixo, mas já acima do escore 0.', cls:'risk-mod'} : {html:`<b>${t} pontos:</b> risco substancialmente aumentado de óbito em 1 ano; internação/observação monitorizada e investigação cardiológica.`, cls:'risk-high'},
-    src:'Colivicchi et al., <i>Eur Heart J</i> 2003. As taxas exatas de mortalidade por pontuação variam entre derivação e validação e não foram reproduzidas aqui.'});
+    interp:(t)=> t===0 ? {html:'<b>0 pontos:</b> mortalidade em 1 ano ≈0% na derivação. Baixo risco (0–1).', cls:'risk-low'} : t===1 ? {html:'<b>1 ponto:</b> mortalidade em 1 ano ≈0,6% na derivação. Baixo risco (0–1).', cls:'risk-low'} : {html:`<b>${t} pontos:</b> alto risco (≥2). Mortalidade em 1 ano na derivação ≈${({2:'14%',3:'29%',4:'53%'})[t]}. Considerar internação/observação monitorizada e investigação cardiológica.`, cls:'risk-high'},
+    src:'Colivicchi et al., <i>Eur Heart J</i> 2003. Mortalidade por pontuação (0%, 0,6%, 14%, 29%, 53%) conferida em tabela de revisão de escores de síncope (PMC4003802), não no artigo original. Em coorte de validação (200 pacientes), escore ≥2 não se associou a desfechos, e ≥3 foi o melhor limiar para internação em idosos. Escore de apoio: não substitui a avaliação de síncope de alto risco (ESC 2018).'});
 }
 /* ---- PSI / PORT ---- */
 function psiScore(p){
@@ -4699,7 +4701,7 @@ function calcPecarn(area){
     if(hi) r = ['ALTO RISCO', `<b>TC de crânio recomendada.</b> Risco de lesão intracraniana clinicamente importante ≈${lt?'4,4%':'4,3%'}.`, 'risk-high'];
     else if(mid) r = ['RISCO INTERMEDIÁRIO', `<b>Observação ou TC</b>, conforme experiência do médico, número de achados (múltiplos favorecem TC), piora durante a observação, ${lt?'idade <3 meses, ':''}e preferência dos pais. Risco ≈0,9%.`, 'risk-mod'];
     else r = ['BAIXO RISCO', `<b>TC não recomendada.</b> Risco de lesão importante ${lt?'<0,02%':'<0,05%'}. Orientar sinais de alarme e retorno.`, 'risk-low'];
-    document.getElementById('pcRes').innerHTML = calcResultHtml(r[0], null, r[1], r[2]) + `<details class="sep-sources"><summary>Fonte e limitações</summary>Kuppermann et al., <i>Lancet</i> 2009 (PECARN). Percentuais e critérios de memória; conferir no artigo. Considerar também suspeita de maus-tratos e a TC de crânio em casos de hematoma subgaleal em lactentes pequenos.</details>`;
+    document.getElementById('pcRes').innerHTML = calcResultHtml(r[0], null, r[1], r[2]) + `<details class="sep-sources"><summary>Fonte e limitações</summary>Kuppermann et al., <i>Lancet</i> 2009 (PECARN). Critérios e percentuais de &lt;2 anos conferidos (CPS 2025: 4,4%, 0,9%, &lt;0,02%); os de ≥2 anos (4,3%, 0,9%, &lt;0,05%) são do artigo original, de memória. Considerar também suspeita de maus-tratos e a TC de crânio em casos de hematoma subgaleal em lactentes pequenos.</details>`;
   };
 }
 /* ---- mRS ---- */
@@ -4796,7 +4798,17 @@ function calcStone(area){
     interp:(t)=> t<=5 ? {html:'<b>Baixa probabilidade (0–5).</b> Cálculo ureteral em ≈9%; diagnóstico alternativo importante (ex.: apendicite, aneurisma) é mais provável do que cálculo com complicação. Considerar US e outras causas.', cls:'risk-low'}
       : t<=9 ? {html:'<b>Probabilidade moderada (6–9).</b> Cálculo ≈50%. US à beira do leito para hidronefrose; TC se dúvida ou complicação.', cls:'risk-mod'}
       : {html:'<b>Alta probabilidade (10–13).</b> Cálculo ≈89%. Tratar a dor (AINE + analgésico) e avaliar complicações (infecção, rim único, obstrução).', cls:'risk-high'},
-    src:'Moore et al., <i>BMJ</i> 2014. Percentuais de memória. O item de raça refere-se à população americana do estudo e não se aplica diretamente à classificação racial brasileira; use com cautela e como apoio.'});
+    src:'Moore et al., <i>BMJ</i> 2014. Pontos e faixas conferidos: 0–5 (≈9%), 6–9 (≈51%), 10–13 (≈89% de cálculo ureteral na validação prospectiva). O item de raça refere-se à população americana do estudo e não se aplica diretamente à classificação racial brasileira: prefira o <b>STONE revisado (sem raça)</b>, na lista de calculadoras.'});
+}
+/* ---- STONE revisado (sem raça) ---- */
+function calcStone2(area){
+  checkCalc(area, {id:'s2', title:'STONE revisado (sem raça)', max:10,
+    desc:'Versão revisada do STONE que <b>retira a raça</b> e acrescenta hematúria macroscópica. Probabilidade de cálculo ureteral em dor de flanco.',
+    items:[{k:'s',label:'Sexo',opts:[[0,'Feminino (0)'],[2,'Masculino (2)']]},{k:'t',label:'Tempo desde o início da dor',opts:[[0,'&gt;24 h (0)'],[1,'6–24 h (1)'],[3,'&lt;6 h (3)']]},{k:'g',label:'Hematúria macroscópica (visível)',opts:[[0,'Ausente (0)'],[1,'Presente (1)']]},{k:'n',label:'Náusea ou vômito',opts:[[0,'Nenhum (0)'],[1,'Náusea sem vômito (1)'],[2,'Náusea e vômito (2)']]},{k:'e',label:'Hematúria microscópica (hemácias na urina tipo I)',opts:[[0,'Ausente (0)'],[2,'Presente (2)']]}],
+    interp:(t)=> t<=3 ? {html:'<b>Baixa probabilidade (0–3).</b> Cálculo ureteral em ≈21% na validação; achado alternativo importante em ≈7%. Considerar US e outras causas.', cls:'risk-low'}
+      : t<=6 ? {html:'<b>Probabilidade moderada (4–6).</b> Cálculo em ≈68%. US à beira do leito para hidronefrose; TC se dúvida ou complicação.', cls:'risk-mod'}
+      : {html:'<b>Alta probabilidade (7–10).</b> Cálculo em ≈89%; achado alternativo importante em ≈2%. Tratar a dor e avaliar complicações (infecção, rim único, obstrução).', cls:'risk-high'},
+    src:'STONE revisado, <i>JACEP Open</i> 2024;5:e13324 (remove a raça e inclui hematúria macroscópica; AUC 0,85, semelhante à do original 0,86). Pontos e taxas (21%, 68%, 89%) conferidos em resumo do artigo; <b>conferir no texto completo</b> antes de usar em protocolo. Não usar com febre/sinais de infecção, trauma recente, cirurgia urológica ou neoplasia ativa.'});
 }
 /* ---- Cálcio corrigido ---- */
 function calcCaCorr(area){
@@ -4833,15 +4845,15 @@ function calcMascc(area){
     ttl:'Marque o que se aplica (a ausência de cada problema soma pontos)',
     items:[{k:'a',label:'Sintomas da doença',opts:[[5,'Nenhum ou leves (5)'],[3,'Moderados (3)'],[0,'Graves (0)']]},{k:'b',label:'Sem hipotensão (PA sistólica &gt;90 mmHg)',pts:5},{k:'c',label:'Sem DPOC',pts:4},{k:'d',label:'Tumor sólido, ou doença hematológica sem infecção fúngica prévia',pts:4},{k:'e',label:'Sem desidratação que exija reposição EV',pts:3},{k:'f',label:'Paciente ambulatorial no início da febre',pts:3},{k:'g',label:'Idade &lt;60 anos',pts:2}],
     interp:(t)=> t>=21 ? {html:'<b>Baixo risco (≥21).</b> Candidato a tratamento ambulatorial/via oral se estável, sem foco grave, com acesso rápido ao serviço e acompanhante. Excluir antes: plaquetas muito baixas, mucosite grave, insuficiência renal/hepática, vômitos.', cls:'risk-low'} : {html:'<b>Alto risco (&lt;21).</b> Internar e iniciar antibiótico de amplo espectro em até 60 min da triagem.', cls:'risk-high'},
-    src:'Klastersky et al., <i>J Clin Oncol</i> 2000. Os pesos dos itens estão de memória (idade &lt;60 = 2); conferir na publicação. Não substitui o protocolo oncológico local.'});
+    src:'Klastersky et al., <i>J Clin Oncol</i> 2000. Pesos conferidos (5, 5, 4, 4, 3, 3, 2; máximo 26; ≥21 = baixo risco), em tabelas de artigos que citam o original. A pontuação de gravidade dos sintomas é um item só (5, 3 ou 0). Não substitui o protocolo oncológico local.'});
 }
 /* ---- Downes ---- */
 function calcDownes(area){
   checkCalc(area, {id:'dw', title:'Escore de Downes (desconforto respiratório neonatal/lactente)', max:10,
     desc:'Gravidade do desconforto respiratório em recém-nascidos e lactentes pequenos.',
     items:[{k:'a',label:'Frequência respiratória',opts:[[0,'&lt;60 irpm (0)'],[1,'60–80 irpm (1)'],[2,'&gt;80 irpm ou apneia (2)']]},{k:'b',label:'Cianose',opts:[[0,'Ausente (0)'],[1,'Presente em ar ambiente (1)'],[2,'Presente mesmo com O₂ a 40% (2)']]},{k:'c',label:'Retração (tiragem)',opts:[[0,'Ausente (0)'],[1,'Leve/moderada (1)'],[2,'Intensa (2)']]},{k:'d',label:'Entrada de ar (murmúrio)',opts:[[0,'Normal (0)'],[1,'Diminuída (1)'],[2,'Muito diminuída/ausente (2)']]},{k:'e',label:'Gemência expiratória',opts:[[0,'Ausente (0)'],[1,'Audível com estetoscópio (1)'],[2,'Audível sem estetoscópio (2)']]}],
-    interp:(t)=> t<=3 ? {html:'<b>Desconforto leve (≤3).</b> Observação e O₂ conforme saturação.', cls:'risk-low'} : t<=5 ? {html:'<b>Desconforto moderado (4–5).</b> Oferecer oxigênio, monitorização e considerar suporte ventilatório não invasivo.', cls:'risk-mod'} : {html:'<b>Desconforto grave (≥6).</b> Iminência de insuficiência respiratória: suporte ventilatório e transferência para UTI neonatal/pediátrica.', cls:'risk-high'},
-    src:'Downes et al., 1970. Descrição dos itens e dos pontos de corte de memória (as faixas variam entre serviços; ≥7 é frequentemente tratado como insuficiência respiratória). Para crianças maiores, preferir escores pediátricos específicos.'});
+    interp:(t)=> t===0 ? {html:'<b>Sem desconforto (0).</b>', cls:'risk-low'} : t<=3 ? {html:'<b>Desconforto leve (1–3).</b> Observação e O₂ conforme saturação.', cls:'risk-low'} : t<=6 ? {html:'<b>Desconforto moderado (4–6).</b> Oferecer oxigênio, monitorização e considerar suporte ventilatório não invasivo (CPAP).', cls:'risk-mod'} : {html:'<b>Desconforto grave (≥7).</b> Iminência de insuficiência respiratória: suporte ventilatório e transferência para UTI neonatal/pediátrica.', cls:'risk-high'},
+    src:'Downes et al., 1970. Itens e pontos conferidos em tabela de classificação de SDR neonatal (<i>Clin Exp Pediatr</i> 2025): cianose, retração, gemência, entrada de ar e FR, cada item 0–2. Cortes mais usados: 1–3 leve, 4–6 moderado, 7–10 grave. Os cortes variam na literatura (a IAP 2022 usa 1–4 leve, 5–7 moderado, &gt;7 grave; escore ≥4 é usado em estudos para indicar suporte respiratório): use o do seu serviço. Para crianças maiores, preferir escores pediátricos específicos.'});
 }
 
 /* ============ RODADA 2 (parte 2): eletrólitos adulto, pediatria (dose por peso, emergência), metrônomo RCP ============ */
@@ -4875,8 +4887,8 @@ function calcEletro(area){
       const nivel = k<2.5?'GRAVE (&lt;2,5)':k<3?'MODERADA (2,5–2,9)':'LEVE (3,0–3,4)';
       const def = k<3 ? '≈ 200–400 mEq' : '≈ 100–200 mEq';
       title='K⁺ '+r2f(k,1); cls = k<2.5?'risk-high':'risk-mod';
-      out = `<b>Hipocalemia ${nivel}.</b> Déficit total estimado ${def} (regra: queda de 1 mEq/L ≈ 200–400 mEq de déficit).<br><b>Via oral é preferível</b> se o intestino funciona e o paciente aceita: KCl xarope 6% (0,8 mEq/mL), 20–40 mEq VO 2–4×/dia, ou KCl 600 mg (8 mEq) drágea.<br><b>EV</b> se grave (&lt;2,5), sintomática (arritmia, fraqueza, ECG alterado) ou sem via oral: KCl 19,1% (ampola 10 mL = 25,6 mEq; 2,56 mEq/mL) — <b>nunca em bolus</b>. Diluir em SF/SG 5% 250–500 mL, <b>máx. 40 mEq/L em veia periférica</b>, velocidade <b>10 mEq/h</b> (até 20 mEq/h por acesso central com monitor cardíaco, em arritmia grave). Cada 10 mEq repostos elevam K⁺ ≈ 0,1 mEq/L (aproximado). Reavaliar K⁺ a cada 2–4 h.<br><b>Corrigir também Mg²⁺</b> (hipomagnesemia mantém a hipocalemia). Cuidado em IRC, uso de poupadores de K⁺/IECA/BRA e acidose.`;
-      src='Faixas de gravidade e velocidades (10 mEq/h periférico; 20 mEq/h central) segundo práticas usuais (UpToDate/Kardalas 2018, de memória); concentrações e conteúdo de KCl conforme bula brasileira usual — conferir a apresentação da sua farmácia.';
+      out = `<b>Hipocalemia ${nivel}.</b> Déficit total estimado ${def} (regra: queda de 1 mEq/L ≈ 200–400 mEq de déficit).<br><b>Via oral é preferível</b> se o intestino funciona e o paciente aceita: KCl xarope 6% (0,8 mEq/mL), 20–40 mEq VO 2–4×/dia, ou KCl 600 mg (8 mEq) drágea.<br><b>EV</b> se grave (&lt;2,5), sintomática (arritmia, fraqueza, ECG alterado) ou sem via oral: KCl 19,1% (ampola 10 mL = 25,6 mEq; 2,56 mEq/mL) — <b>nunca em bolus</b>. Diluir em SF/SG 5% 250–500 mL, <b>máx. 40 mEq/L em veia periférica</b>, velocidade <b>10 mEq/h</b> (até 20 mEq/h por acesso central; qualquer taxa &gt;10 mEq/h exige monitor cardíaco; taxas maiores só em K⁺ &lt;2,5 com arritmia, conforme protocolo local). Cada 10 mEq repostos elevam K⁺ ≈ 0,1 mEq/L (aproximado). Reavaliar K⁺ a cada 2–4 h.<br><b>Corrigir também Mg²⁺</b> (hipomagnesemia mantém a hipocalemia). Cuidado em IRC, uso de poupadores de K⁺/IECA/BRA e acidose.`;
+      src='Velocidade e concentração conferidas em protocolos hospitalares: NSW Clinical Excellence Commission e WA Health (máx. 10 mmol/h e 40 mmol/L em veia periférica; 20 mmol/h central; monitor cardíaco se &gt;10 mmol/h) e protocolo do MoH da Arábia Saudita (até 40 mmol/h só se K⁺ &lt;2,5, central e monitorizado). Conteúdo do KCl 19,1% conforme apresentação brasileira usual — conferir a farmácia.';
     }
     if(t==='nah'){
       const na=readNum('elNa'), kg=readNum('elPeso'), f=parseFloat(document.getElementById('elSexo').value), inf=parseFloat(document.getElementById('elFl').value);
@@ -4886,7 +4898,7 @@ function calcEletro(area){
       title='Na⁺ '+r2f(na,0);
       cls = na<120?'risk-high':'risk-mod';
       out = `ACT estimada <b>${r2f(act,1)} L</b>. Cada <b>1 L</b> de solução eleva o Na⁺ em ≈ <b>${r2f(d1,1)} mEq/L</b> (fórmula de Adrogué-Madias).<br>Limite seguro de correção: <b>8 mEq/L em 24 h</b> (máx. 10–12; usar 8 se alto risco de desmielinização: Na⁺ ≤105, hipocalemia, alcoolismo, desnutrição, hepatopatia). Isso corresponde a ≈ <b>${r2f(lit8*1000,0)} mL</b> dessa solução em 24 h, <b>sem contar</b> outras infusões nem a diurese de água livre.<br><b>Grave/sintomática</b> (convulsão, coma, vômitos, rebaixamento): NaCl 3% 150 mL EV em 20 min (pode repetir até 2×), meta de +4 a +6 mEq/L nas primeiras horas e <b>Na⁺ a cada 2–4 h</b>.<br>Se a diurese de água livre voltar (ex.: após reposição de volume, cessar SIADH/tiazídico), o Na⁺ pode subir rápido: considerar <b>DDAVP + SG 5%</b> para reverter excesso. Antes de repor, classificar volemia e osmolalidade (excluir pseudo-hiponatremia e hiperglicemia).`;
-      src='Adrogué &amp; Madias, <i>N Engl J Med</i> 2000; Verbalis et al., <i>Am J Med</i> 2013 (painel de especialistas dos EUA); Spasovski et al., <i>Intensive Care Med</i> 2014 (diretriz europeia: 150 mL de NaCl 3% em 20 min). A fórmula ignora perdas e K⁺ na solução: <b>é estimativa</b>.';
+      src='Adrogué &amp; Madias, <i>N Engl J Med</i> 2000; Verbalis et al., <i>Am J Med</i> 2013 (painel de especialistas dos EUA); Spasovski et al., <i>Intensive Care Med</i> 2014 (diretriz europeia, conferida: 150 mL de NaCl 3% em 20 min, repetir até meta de +5 mmol/L; limite de +10 mmol/L nas primeiras 24 h e +8 mmol/L a cada 24 h seguintes). A fórmula ignora perdas e K⁺ na solução: <b>é estimativa</b>.';
     }
     if(t==='nahi'){
       const na=readNum('elNa'), kg=readNum('elPeso'), f=parseFloat(document.getElementById('elSexo').value);
@@ -4901,7 +4913,7 @@ function calcEletro(area){
       const mg=readNum('elMg'); if(mg==null||mg<=0||mg>=1.7) return bad('Informe Mg²⁺ abaixo de 1,7 mg/dL.');
       title='Mg²⁺ '+r2f(mg,1); cls = mg<1?'risk-high':'risk-mod';
       out = `<b>${mg<1?'Hipomagnesemia importante (&lt;1,0 mg/dL)':'Hipomagnesemia leve/moderada'}.</b><br>Sulfato de magnésio 50% (ampola 10 mL = 5 g = 40,5 mEq; 500 mg/mL).<br><b>Grave, arritmia (torsades) ou sintomática:</b> 1–2 g (2–4 mL de 50%) diluídos em 50–100 mL SG 5%/SF EV em 15–60 min (em torsades, 1–2 g em 5–20 min); depois 4–8 g em 12–24 h conforme resposta.<br><b>Leve, assintomática:</b> 1–2 g EV, ou via oral (óxido/cloreto de Mg 400–800 mg/dia — pode causar diarreia).<br><b>Insuficiência renal:</b> reduzir a dose em 50% e monitorizar (reflexo patelar, FR, diurese, Mg²⁺). Antídoto da toxicidade: gluconato de cálcio 1 g EV.`;
-      src='Doses usuais de prática clínica (UpToDate/Nutr Clin Pract, de memória); conferir a bula e o protocolo da instituição.';
+      src='Doses conferidas em revisão de hipomagnesemia em pacientes graves (<i>J Intensive Care</i> 2018): estável e grave, 1–2 g em 5–60 min e depois 4–8 g em 12–24 h; torsades, 2 g em 2–15 min. Conferir bula e protocolo da instituição.';
     }
     if(t==='ca'){
       const v=readNum('elCa'), u=document.getElementById('elCaU').value; if(v==null||v<=0) return bad('Informe o valor.');
@@ -4909,14 +4921,14 @@ function calcEletro(area){
       title='Ca '+r2f(v,u==='i'?2:1);
       cls = grave?'risk-high':baixo?'risk-mod':'risk-low';
       out = `${baixo?(grave?'<b>Hipocalcemia GRAVE.</b>':'<b>Hipocalcemia.</b>'):'<b>Dentro do intervalo habitual.</b>'}<br>Reposição EV se sintomática (tetania, convulsão, laringoespasmo, QT longo) ou grave: <b>gluconato de cálcio 10% 10–20 mL</b> (1–2 g = 93–186 mg de Ca elementar) diluídos em 50–100 mL de SG 5%/SF EV em 10–20 min, com monitor cardíaco; manutenção por infusão 0,5–1,5 mg de Ca elementar/kg/h (ex.: 11 ampolas de 10 mL em 1 L de SG 5%, 50 mL/h inicial, ajustando por Ca iônico a cada 4–6 h).<br><b>Cuidado:</b> digitálicos (risco de arritmia), extravasamento (necrose; preferir gluconato; cloreto de cálcio só em acesso central), precipitação com bicarbonato e ceftriaxona. Corrigir Mg²⁺ e vitamina D. Assintomática leve: cálcio VO 1–2 g/dia de Ca elementar.`;
-      src='Doses de gluconato de cálcio e velocidade: prática usual (de memória; conferir a bula). Prefira o cálcio iônico em doente grave (ver o Ca corrigido para albumina nesta lista).';
+      src='Dose conferida em protocolos do NHS e StatPearls: 10–20 mL de gluconato 10% (93 mg de Ca elementar por 10 mL) em 50–100 mL em 10 min, com ECG; infusão de manutenção em seguida. Conferir a bula. Prefira o cálcio iônico em doente grave (ver o Ca corrigido para albumina nesta lista).';
     }
     if(t==='hco3'){
       const a=readNum('elHco'), alvo=readNum('elHcoA'), kg=readNum('elPeso'); if(a==null||alvo==null||kg==null||kg<=0||alvo<=a) return bad('Informe HCO₃⁻ atual, alvo (maior que o atual) e peso.');
       const def = 0.5*kg*(alvo-a);
       title='Déficit '+r2f(def,0)+' mEq';
-      out = `Déficit de bicarbonato ≈ <b>${r2f(def,0)} mEq</b> (0,5 × peso × (alvo − atual)) ≈ <b>${r2f(def,0)} mL</b> de bicarbonato de sódio 8,4% (1 mEq/mL).<br>Repor <b>metade nas primeiras 4–8 h</b> e reavaliar com gasometria. Diluir (ex.: 150 mEq em 1 L de SG 5% como solução isotônica) em vez de bolus, exceto em parada cardíaca ou hipercalemia grave com repercussão.<br><b>Não é rotina</b>: tratar a causa. Na <b>cetoacidose diabética</b> só se pH &lt;6,9 (ADA); na acidose láctica o benefício é incerto (SSC: não usar com pH ≥7,2). Riscos: hipocalemia, sobrecarga de sódio/volume, alcalose de rebote, hipocalcemia iônica, hipercapnia (precisa ventilar).`;
-      src='Fórmula do déficit: prática usual (de memória). SSC 2021 sugere contra bicarbonato para melhora hemodinâmica em acidose láctica com pH ≥7,2; ADA 2024 (consenso de crises hiperglicêmicas) limita ao pH &lt;7,0 — conferir os valores exatos nas fontes.';
+      out = `Déficit de bicarbonato ≈ <b>${r2f(def,0)} mEq</b> (0,5 × peso × (alvo − atual)) ≈ <b>${r2f(def,0)} mL</b> de bicarbonato de sódio 8,4% (1 mEq/mL).<br>Repor <b>metade nas primeiras 4–8 h</b> e reavaliar com gasometria. Diluir (ex.: 150 mEq em 1 L de SG 5% como solução isotônica) em vez de bolus, exceto em parada cardíaca ou hipercalemia grave com repercussão.<br><b>Não é rotina</b>: tratar a causa. Na <b>cetoacidose diabética</b> considerar só com pH &lt;7,0 (consenso ADA 2024; diretrizes antigas usavam &lt;6,9). Na acidose láctica não é rotina; a SSC 2021 sugere contra o uso para melhorar a hemodinâmica, mas sugere bicarbonato se pH ≤7,2 com lesão renal aguda grave (estudo BICAR-ICU). Riscos: hipocalemia, sobrecarga de sódio/volume, alcalose de rebote, hipocalcemia iônica, hipercapnia (precisa ventilar).`;
+      src='Fórmula do déficit: prática usual (de memória). SSC 2021: recomendação fraca contra bicarbonato para melhora hemodinâmica; sugere uso em choque séptico com pH ≤7,2 e LRA (AKIN 2–3), conforme BICAR-ICU (conferido em resumo secundário). Cetoacidose: pH &lt;7,0 (consenso ADA 2024); sem evidência de benefício em estudos, e em crianças pode aumentar o risco de edema cerebral. Fórmula do déficit: prática usual.';
     }
     res.innerHTML = calcResultHtml(title, null, out, cls) + `<div class="rxtools"><button class="cp-btn" type="button" id="elCp">Copiar resultado</button></div><details class="sep-sources"><summary>Fonte e limitações</summary>${src}<br><b>Apoio à decisão; confirmar com a clínica, ECG e exames seriados.</b></details>`;
     document.getElementById('elCp').onclick = e=>dcCopy('ELETRÓLITOS — '+title+': '+r1Plain(out), e.target);
@@ -4991,7 +5003,7 @@ function calcPedEmerg(area){
     else if(age!=null && age<1) tubo = `<div class="sep-sub">Lactente &lt;1 ano: tubo 3,0–3,5 mm (sem cuff 3,5); RN a termo 3,0–3,5. Conferir por capnografia.</div>`;
     res.innerHTML = calcResultHtml(r(kg,1)+' kg', null, 'Doses por peso:'+est, 'risk-mod')
      + `<div class="pdtab">${rows.map(x=>`<div class="r"><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div>${tubo}`
-     + `<div class="rxtools"><button class="cp-btn" type="button" id="peCp">Copiar</button></div><details class="sep-sources"><summary>Fonte e limitações</summary>Doses de PALS (AHA 2020; revisão AHA 2025 publicada) — de memória, <b>conferir</b> com o algoritmo atualizado e com Broselow/Harriet Lane. Fórmulas: peso ≈ 2×idade+8 (1–10 anos); tubo com cuff = idade/4+3,5, sem cuff = idade/4+4. Em recém-nascido, usar o fluxograma do NRP. Não substitui treinamento em PALS.</details>`;
+     + `<div class="rxtools"><button class="cp-btn" type="button" id="peCp">Copiar</button></div><details class="sep-sources"><summary>Fonte e limitações</summary>Parada cardíaca conferida no algoritmo PALS da AHA 2025: adrenalina 0,01 mg/kg (máx. 1 mg) a cada 3–5 min, amiodarona 5 mg/kg (máx. 300 mg), lidocaína 1 mg/kg, choques 2 J/kg, 4 J/kg e depois ≥4 J/kg (máx. 10 J/kg ou dose de adulto). As demais doses (adenosina, cardioversão, glicose, cetamina etc.) são de memória: <b>conferir</b> com Broselow/Harriet Lane. Fórmulas: peso ≈ 2×idade+8 (1–10 anos); tubo com cuff = idade/4+3,5, sem cuff = idade/4+4. Em recém-nascido, usar o fluxograma do NRP. Não substitui treinamento em PALS.</details>`;
     document.getElementById('peCp').onclick = e=>dcCopy('PEDIATRIA — EMERGÊNCIA ('+r(kg,1)+' kg)\n'+rows.map(x=>r1Plain(x[0]+': '+x[1])).join('\n'), e.target);
   };
 }
@@ -5000,7 +5012,7 @@ function calcPedEmerg(area){
 let RCP_T=null, RCP_AC=null, RCP_N=0;
 function calcRcp(area){
   area.innerHTML = `<div class="calccard"><h2>Metrônomo de RCP</h2>
-    <div class="calcdesc">Compressões a <b>100–120/min</b> (padrão 110). Profundidade ≥5 cm no adulto (⅓ do tórax em crianças), retorno completo, interrupções &lt;10 s. Relação 30:2 sem via aérea avançada; com via aérea avançada, 1 ventilação a cada 6 s (10/min).</div>
+    <div class="calcdesc">Compressões a <b>100–120/min</b> (padrão 110). Profundidade ≥5 cm no adulto (⅓ do tórax em crianças), retorno completo, interrupções &lt;10 s. Relação 30:2 sem via aérea avançada; com via aérea avançada, 1 ventilação a cada 6 s (10/min). <b>Em criança</b> (pré-puberdade) com 2 socorristas, 15:2; com via aérea avançada, 1 ventilação a cada 2–3 s (AHA 2025).</div>
     <div class="calcgrid">${numIn('rcBpm','Compressões por minuto','110',1)}${selIn('rcRel','Relação',[{v:30,t:'30:2 (alerta a cada 30)'},{v:0,t:'Contínuo (via aérea avançada)'}])}</div>
     <div id="rcDot" style="margin:14px auto;width:96px;height:96px;border-radius:50%;background:#c62828;opacity:.3;transition:opacity .08s"></div>
     <div id="rcCount" style="text-align:center;font-size:28px;font-weight:700">0</div>
@@ -5248,10 +5260,10 @@ function calcLab(area){
 const DIL = [
  {n:'Adrenalina (1 mg/mL)', p:'6 ampolas + 94 mL SF 0,9% (6 mg/100 mL)', d:'1 a 20 mcg/min (1 a 20 mL/h)', conc:60, cu:'mcg/mL', du:'mcg/min', lo:1, hi:20, nota:'No print do Livenotes a unidade aparece como "mcg/kg/min", mas as contas (1 a 20 mL/h com 60 mcg/mL) correspondem a <b>mcg/min</b>. Aqui usei mcg/min. Em dose por peso, a faixa usual é bem menor (≈0,01–1 mcg/kg/min).', alerta:true},
  {n:'Amiodarona impregnação (150 mg)', p:'900 mg (6 ampolas) em 250 mL SG 5% (3,6 mg/mL)', d:'Infundir em BIC a 10,4 mL/h', conc:3.6, cu:'mg/mL', nota:'10,4 mL/h = 37,5 mg/h, média de 900 mg em 24 h. O esquema clássico é 150 mg em 10 min, depois 1 mg/min por 6 h e 0,5 mg/min por 18 h; a média aqui simplifica. Usar via central quando possível; SG 5% obrigatório (precipita em SF).'},
- {n:'Azul de metileno (100 mg)', p:'20 ampolas (puro)', d:'Bolus 1,5 a 2 mg/kg em 10 min; depois 0,5 a 4 mcg/kg/min', nota:'Conferir a unidade da manutenção e a apresentação (1% = 10 mg/mL; 20 ampolas de 100 mg = 2 g). Contraindicado com serotoninérgicos e em deficiência de G6PD. Dose de memória não verificada nesta revisão.', alerta:true},
+ {n:'Azul de metileno (100 mg)', p:'20 ampolas (puro)', d:'Bolus 1,5 a 2 mg/kg em 10 min; depois 0,5 a 4 mcg/kg/min', nota:'<b>Conferir a unidade da manutenção.</b> Na literatura de choque séptico/vasoplegia: bolus 1–2 mg/kg em 10–60 min e infusão de <b>0,25–2 mg/kg/h</b> (≈4–33 mcg/kg/min), até 72 h; 0,5–4 mcg/kg/min equivale a só 0,03–0,24 mg/kg/h, então a unidade do print pode ser mg/kg/h. Evidência limitada (ensaios pequenos). Contraindicado com serotoninérgicos e em deficiência de G6PD; acesso central preferido. Conferir a apresentação (1% = 10 mg/mL).', alerta:true},
  {n:'Cetamina (100 mg)', p:'1 ampola + 98 mL SF (≈1 mg/mL)', d:'0,05 a 0,4 mg/kg/h', conc:1, cu:'mg/mL', du:'mg/kg/h', lo:0.05, hi:0.4, nota:'Faixa de analgesia em dose subdissociativa. Confirmar o volume da ampola usada (concentração real depende dele).'},
  {n:'Cloreto de cálcio 10%', p:'1 ampola em 100 mL SF ou SG 5%', d:'Infundir somente em CVC, em 1 h', nota:'1 g de CaCl₂ = 13,6 mEq de Ca²⁺ (cerca de 3× o cálcio elementar do gluconato). Extravasamento causa necrose: só acesso central. Em parada/hipercalemia grave, o uso em bolus segue o protocolo de ACLS.'},
- {n:'Cloreto de potássio 19,1%', p:'CVC: 2 ampolas + 100 mL SF/SG 5% em 3 h<br>AVP: 2 ampolas + 500 mL SF/SG 5%', d:'—', nota:'<b>Conferir a opção AVP.</b> 2 ampolas (≈51 mEq) em 500 mL dão ≈100 mEq/L, acima do limite usual para veia periférica (≈40 mEq/L, até 10 mEq/h). A opção central (≈512 mEq/L em 3 h ≈ 17 mEq/h) fica dentro de 20 mEq/h com monitor. Conteúdo da ampola de 10 mL a 19,1% ≈ 25,6 mEq.', alerta:true},
+ {n:'Cloreto de potássio 19,1%', p:'CVC: 2 ampolas + 100 mL SF/SG 5% em 3 h<br>AVP: 2 ampolas + 500 mL SF/SG 5%', d:'—', nota:'<b>Conferir a opção AVP.</b> 2 ampolas (≈51 mEq) em 500 mL dão ≈100 mEq/L, acima do limite de protocolos (NSW e WA Health: 40 mEq/L em veia periférica, até 10 mEq/h). A opção central (≈512 mEq/L em 3 h ≈ 17 mEq/h) fica dentro de 20 mEq/h com monitor. Conteúdo da ampola de 10 mL a 19,1% ≈ 25,6 mEq.', alerta:true},
  {n:'Dexmedetomidina (Precedex 200 mcg)', p:'2 ampolas + 96 mL SF (4 mcg/mL)', d:'0,2 a 1,4 mcg/kg/h', conc:4, cu:'mcg/mL', du:'mcg/kg/h', lo:0.2, hi:1.4, nota:'Risco de bradicardia e hipotensão; sem bolus de ataque na maioria dos casos de PS/UTI.'},
  {n:'Dobutamina (250 mg)', p:'4 ampolas + 170 mL SF ou SG 5% (4 mg/mL)', d:'2 a 20 mcg/kg/min', conc:4000, cu:'mcg/mL', du:'mcg/kg/min', lo:2, hi:20},
  {n:'Dopamina (50 mg)', p:'5 ampolas + 200 mL SF 0,9% (1 mg/mL)', d:'5 a 20 mcg/kg/min', conc:1000, cu:'mcg/mL', du:'mcg/kg/min', lo:5, hi:20},
@@ -5262,11 +5274,11 @@ const DIL = [
  {n:'Insulina regular — escala (versão 2, “Regular sliding scale”)', p:'SC, conforme glicemia capilar', d:'181–220: 2 UI<br>221–260: 4 UI<br>261–300: 6 UI<br>301–350: 8 UI<br>351–400: 10 UI<br>&gt;400: 10 UI e chamar a equipe médica', nota:'As duas escalas do serviço têm cortes diferentes; use a que sua instituição adota. Escala isolada (sliding scale) não é a estratégia preferida em internados (diretrizes ADA/SBD preferem esquema basal-bolus).'},
  {n:'Midazolam (50 mg)', p:'2 ampolas + 80 mL SF (≈1 mg/mL)', d:'—', conc:1, cu:'mg/mL', nota:'Ampola de 50 mg/10 mL: 100 mg em 100 mL. Dose conforme alvo de sedação (referência usual 0,02–0,2 mg/kg/h; não consta no print).'},
  {n:'Milrinona (20 mg)', p:'1 ampola + 80 mL SF 0,9% (200 mcg/mL)', d:'0,375 a 0,75 mcg/kg/min', conc:200, cu:'mcg/mL', du:'mcg/kg/min', lo:0.375, hi:0.75, nota:'Ajustar na insuficiência renal; risco de hipotensão e arritmia.'},
- {n:'Nitroglicerina (50 mg)', p:'1 ampola + 248 mL SG 5% (≈200 mcg/mL)', d:'0,5 mcg/kg/min a 10 mcg/kg/min', conc:200, cu:'mcg/mL', du:'mcg/kg/min', lo:0.5, hi:10, nota:'<b>Conferir:</b> a ampola usual (50 mg/10 mL) com 248 mL resulta em ≈194 mcg/mL (não 200); e 10 mcg/kg/min é acima da faixa usual (5–200 mcg/min ≈ 0,07–3 mcg/kg/min num adulto de 70 kg). Frasco de vidro/equipo próprio; contraindicada com inibidores de PDE-5.', alerta:true},
+ {n:'Nitroglicerina (50 mg)', p:'1 ampola + 248 mL SG 5% (≈200 mcg/mL)', d:'0,5 mcg/kg/min a 10 mcg/kg/min', conc:200, cu:'mcg/mL', nota:'<b>Conferir:</b> a ampola usual (50 mg/10 mL) com 248 mL resulta em ≈194 mcg/mL (não 200). A faixa do print (0,5–10 mcg/kg/min) é <b>acima da usual no adulto</b>: referências trazem 5–200 mcg/min (≈0,07–3 mcg/kg/min em 70 kg; com 200 mcg/mL, ≈1,5 a 60 mL/h), iniciando com 5 mcg/min e aumentando 5 mcg/min a cada 3–5 min. As faixas por kg aparecem em pediatria. Por isso a vazão em mL/h não é calculada aqui. Frasco de vidro/equipo próprio; contraindicada com inibidores de PDE-5.', alerta:true},
  {n:'Nitroprussiato (50 mg)', p:'1 ampola + 248 mL SG 5% (200 mcg/mL)', d:'0,5 mcg/kg/min a 10 mcg/kg/min', conc:200, cu:'mcg/mL', du:'mcg/kg/min', lo:0.5, hi:10, nota:'Proteger da luz. Doses altas ou prolongadas: risco de intoxicação por cianeto/tiocianato; monitorizar (PA invasiva se possível).'},
  {n:'Noradrenalina dobrada (32 mg)', p:'8 ampolas + 218 mL SF ou SG 5% (128 mcg/mL)', d:'0,02 a 2 mcg/kg/min', conc:128, cu:'mcg/mL', du:'mcg/kg/min', lo:0.02, hi:2, nota:'Preferir acesso central; periférico só transitório (curto prazo), em veia calibrosa e com vigilância do local.'},
  {n:'Noradrenalina padrão (16 mg)', p:'4 ampolas + 236 mL SF ou SG 5% (64 mcg/mL)', d:'0,02 a 2 mcg/kg/min', conc:64, cu:'mcg/mL', du:'mcg/kg/min', lo:0.02, hi:2},
- {n:'Propofol (200 mg)', p:'Prescrever 10 ampolas sem diluição (10 mg/mL)', d:'2 a 20 mcg/kg/min', conc:10000, cu:'mcg/mL', du:'mcg/kg/min', lo:2, hi:20, nota:'Faixa usual de sedação em UTI é mais ampla (≈5–50 mcg/kg/min); conferir a faixa do serviço. Fornece 1,1 kcal/mL de lipídio; vigilância de triglicérides e da síndrome da infusão do propofol em doses altas/prolongadas.'},
+ {n:'Propofol (200 mg)', p:'Prescrever 10 ampolas sem diluição (10 mg/mL)', d:'2 a 20 mcg/kg/min', conc:10000, cu:'mcg/mL', du:'mcg/kg/min', lo:2, hi:20, nota:'Faixa usual de sedação em UTI é mais ampla (≈5–50 mcg/kg/min; bula até ≈80); conferir a faixa do serviço. Síndrome da infusão do propofol associada a &gt;≈67 mcg/kg/min (4 mg/kg/h) e &gt;48 h. Fornece 1,1 kcal/mL de lipídio; vigilância de triglicérides e da síndrome da infusão do propofol em doses altas/prolongadas.'},
  {n:'Solução bicarbonatada (BICAR ICU)', p:'150 mL de bicarbonato de sódio 8,4% + 850 mL SG 5% (≈150 mEq/L)', d:'—', nota:'Solução isotônica de bicarbonato. Conferir pH e K⁺ durante o uso; não misturar com cálcio.'},
  {n:'Sulfato de magnésio 10% (1 g) — “sulfatar”', p:'2 ampolas de MgSO₄ 10% + 100 mL SF', d:'Correr em 20 min', nota:'2 g em 20 min. Cuidado com IRC (reduzir dose) e bloqueio neuromuscular/hipotensão; antídoto: gluconato de cálcio.'},
  {n:'Sulfato de magnésio 10% — reposição', p:'2 ampolas + 100 mL SF ou SG 5%', d:'Infundir em mais de 4 h'},
@@ -5283,7 +5295,7 @@ function calcDil(area){
     <div class="sep-note warn"><b>Atenção:</b> são rotinas de serviço, <b>não</b> uma diretriz. Itens marcados com ⚠ têm observação de conferência. Sempre confirmar a concentração do frasco/ampola da sua farmácia e o protocolo da instituição.</div>
     <div class="calcgrid">${numIn('dlKg','Peso (kg)','Ex: 70',0.5)}<div class="calcfield"><label for="dlQ">Buscar</label><input type="text" id="dlQ" placeholder="Nome, diluição ou dose" autocomplete="off"></div></div>
     <div id="dlList"></div>
-    <details class="sep-sources"><summary>Fonte e como conferi</summary>Transcrição do "Guia de Medicamentos" (padrões) do Livenotes, conforme prints enviados pelo usuário. As concentrações finais e as vazões em mL/h foram <b>calculadas aqui</b> a partir da diluição escrita (não constam no original). As observações (⚠ e notas) vêm de conferência com a prática usual (de memória, sem consulta a bula), não do serviço. vazão (mL/h) = dose × peso × 60 ÷ concentração (mcg/kg/min); dose × peso ÷ concentração (/kg/h).</details></div>`;
+    <details class="sep-sources"><summary>Fonte e como conferi</summary>Transcrição do "Guia de Medicamentos" (padrões) do Livenotes, conforme prints enviados pelo usuário. As concentrações finais e as vazões em mL/h foram <b>calculadas aqui</b> a partir da diluição escrita (não constam no original). As observações (⚠ e notas) vêm de conferência com fontes citadas nos próprios itens (protocolos NSW/WA para KCl, literatura de vasoplegia, referências de nitroglicerina e de propofol, 2026) e não do serviço; as demais notas seguem a prática usual, sem consulta a bula. vazão (mL/h) = dose × peso × 60 ÷ concentração (mcg/kg/min); dose × peso ÷ concentração (/kg/h).</details></div>`;
   const list = document.getElementById('dlList');
   const render = ()=>{
     const q = cidNorm(document.getElementById('dlQ').value).trim(); const kg = readNum('dlKg');
