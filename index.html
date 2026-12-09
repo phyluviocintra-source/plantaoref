@@ -1282,7 +1282,7 @@ function buildCards(){
     const body = document.createElement('div');
     body.className = 'card-body';
     body.innerHTML = pkgBoxHtml(sec.id) + parseRaw((sec.raw||'').replace(/^TOOL:.*$/m,''), sec.id);
-    { const tm = /^TOOL:(\w+)/m.exec(sec.raw||''); if(tm){ const host = document.createElement('div'); host.className = 'toolhost'; body.appendChild(host); const fnN = {cidbusca:'calcCidBusca', lab:'calcLab'}[tm[1]];
+    { const tm = /^TOOL:(\w+)/m.exec(sec.raw||''); if(tm){ const host = document.createElement('div'); host.className = 'toolhost'; body.appendChild(host); const fnN = {cidbusca:'calcCidBusca', lab:'calcLab', altas:'calcAltas'}[tm[1]];
       details.addEventListener('toggle', ()=>{ if(details.open && !host.dataset.on && typeof window[fnN]==='function'){ host.dataset.on='1'; window[fnN](host); } }); } }
 
     // anotações pessoais
@@ -5253,6 +5253,54 @@ function calcLab(area){
     }catch(e){ msg.innerHTML='<div class="sep-note warn">Não foi possível ler o PDF (offline na primeira vez? arquivo protegido?). Cole o texto copiado do laudo como alternativa.</div>'; }
   };
   document.getElementById('labCp').onclick = e=>{ if(out.value) dcCopy(out.value, e.target); };
+}
+
+/* ============ Altas: montador de texto por caixinhas ============ */
+const ALTA_GRUPOS = [
+ ['Tipo de alta', [
+  ['alta','ALTA'],
+  ['altaMed','ALTA APÓS MELHORA CLÍNICA COM MEDICAÇÃO'],
+  ['estab','ESTABILIDADE CLÍNICA E HEMODINÂMICA'],
+  ['vo','ALTA COM TRATAMENTO VIA ORAL']]],
+ ['Conduta e orientações', [
+  ['sint','PRESCREVO MEDICAÇÕES SINTOMÁTICAS'],
+  ['hidr','ORIENTO HIDRATAÇÃO E MEDIDAS GERAIS'],
+  ['evol','EXPLICO A EVOLUÇÃO ESPERADA DO QUADRO'],
+  ['ret','ORIENTO RETORNO IMEDIATO AO PS EM CASO DE SINAIS DE ALARME OU PIORA CLÍNICA'],
+  ['amb','ORIENTO ACOMPANHAMENTO AMBULATORIAL']]],
+ ['Documentos e acompanhante', [
+  ['rel','FORNEÇO RELATÓRIO DE ATENDIMENTO MÉDICO'],
+  ['resp','PACIENTE DEIXA A UNIDADE ACOMPANHADO POR RESPONSÁVEL']]],
+ ['Situação específica', [
+  ['crise','CRISE HIPERTENSIVA ASSINTOMÁTICA, SEM EVIDÊNCIAS CLÍNICAS DE LESÃO AGUDA DE ÓRGÃO-ALVO. ORIENTO ACOMPANHAMENTO AMBULATORIAL PARA AJUSTE TERAPÊUTICO E CONTROLE PRESSÓRICO']]]
+];
+const ALTA_LABEL = {alta:'Alta',altaMed:'Alta após melhora com medicação',estab:'Estabilidade clínica e hemodinâmica',vo:'Alta com tratamento via oral',sint:'Medicações sintomáticas',hidr:'Hidratação e medidas gerais',evol:'Evolução esperada',ret:'Retorno se sinais de alarme',amb:'Acompanhamento ambulatorial',rel:'Relatório de atendimento',resp:'Acompanhado por responsável',crise:'Crise hipertensiva assintomática'};
+function calcAltas(host){
+  host.innerHTML = `<div class="calccard"><h2>Montar texto da alta</h2>
+    <div class="calcdesc">Marque o que se aplica; o texto aparece abaixo, pronto para copiar.</div>
+    ${ALTA_GRUPOS.map(g=>`<div class="ins-flags"><div class="ttl">${g[0]}</div>${g[1].map(it=>`<label><input type="checkbox" data-k="${it[0]}"> ${ALTA_LABEL[it[0]]}</label>`).join('')}</div>`).join('')}
+    <div class="ins-flags"><div class="ttl">Antibiótico e atestado</div>
+      <label><input type="checkbox" data-k="atb"> Início de antibiótico</label>
+      <div class="calcgrid"><div class="calcfield"><label for="alAtbD">Data de início (ex.: 09/12)</label><input type="text" id="alAtbD" placeholder="___" autocomplete="off"></div></div>
+      <label><input type="checkbox" data-k="atest"> Atestado (afastamento)</label>
+      <div class="calcgrid"><div class="calcfield"><label for="alDias">Dias de afastamento</label><input type="number" id="alDias" min="1" step="1" placeholder="___"></div></div></div>
+    <textarea id="alOut" readonly rows="6" style="width:100%"></textarea>
+    <div class="rxtools"><button class="cp-btn" type="button" id="alCp">Copiar</button><button class="sep-ghost" type="button" id="alClr">Limpar</button></div></div>`;
+  const q = s=>host.querySelector(s), ck = k=>{ const e=host.querySelector('input[data-k="'+k+'"]'); return !!(e&&e.checked); };
+  const out = q('#alOut');
+  const build = ()=>{
+    const parts=[]; ALTA_GRUPOS.forEach(g=>g[1].forEach(it=>{ if(it[0]!=='crise' && ck(it[0])) parts.push(it[1]); }));
+    let t = parts.join(' / ');
+    if(ck('crise')) t += (t?'. ':'') + ALTA_GRUPOS[3][1][0][1];
+    if(t) t += '.';
+    if(ck('atb')){ const d=q('#alAtbD').value.trim().toUpperCase(); t += (t?' ':'') + 'INÍCIO ATB ' + (d||'___') + '.'; }
+    if(ck('atest')){ const n=q('#alDias').value.trim(); t += (t?' ':'') + 'AFASTO ' + (n||'___') + (n==='1'?' DIA.':' DIAS.'); }
+    out.value = t;
+  };
+  host.querySelectorAll('input').forEach(i=>{ i.addEventListener('change',build); i.addEventListener('input',build); });
+  q('#alCp').onclick = e=>{ if(out.value) dcCopy(out.value, e.target); };
+  q('#alClr').onclick = ()=>{ host.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false); q('#alAtbD').value=''; q('#alDias').value=''; build(); };
+  build();
 }
 
 /* ============ Guia de diluições (padrões do serviço, transcritos do Livenotes; conferir sempre) ============ */
